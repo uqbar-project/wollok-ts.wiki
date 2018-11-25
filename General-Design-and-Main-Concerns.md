@@ -3,6 +3,8 @@
 
 general pipeline
 
+![Pipeline](https://drive.google.com/uc?authuser=0&id=1ruqzhAAsIbbnEfH8tNoFYfHHk-2Yp0ZQ&export=download)
+
 General node description
 (what is what, node categories, etc.)
 
