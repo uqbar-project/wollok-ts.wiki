@@ -6,6 +6,7 @@ general pipeline
 General node description
 (what is what, node categories, etc.)
 
+![](https://github.com/uqbar-project/wollok-ts/blob/master/src/model.png)
 modular approach
 folder structure
 
