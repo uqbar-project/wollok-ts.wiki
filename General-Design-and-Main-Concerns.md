@@ -52,11 +52,11 @@ On this section we will address a general description of each step. For a more i
 
 ### [[Parser]]
 
-The *[[Parser]]* is the first step of the pipeline. It takes **Wollok Code** and builds an **Abstract Syntax Tree** based on its content. Different parsers are provided, designed to parse specific *Wollok* abstractions, such as a single expression or a whole source file.
+The **[[Parser]]** is the first step of the pipeline. It takes **Wollok Code** and builds an **Abstract Syntax Tree** based on its content. Different parsers are provided, designed to parse specific *Wollok* abstractions, such as a single expression or a whole source file.
 
 ### [[Linker]]
 
-The *[[Linker]]* takes multiple isolated **AST**s and connects them together to form a **Linked Environment**. During this process it also assigns each node with a unique id and generates the **Visibility Scope** for it, used to identify what node is each reference targeting and ensure there are no missing definitions.
+The **[[Linker]]** takes multiple isolated **AST**s and connects them together to form a **Linked Environment**. During this process it also assigns each node with a unique id and generates the **Visibility Scope** for it, used to identify what node is each reference targeting and ensure there are no missing definitions.
 
 ### [[Validator]]
 
