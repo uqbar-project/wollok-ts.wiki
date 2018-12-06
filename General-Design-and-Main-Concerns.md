@@ -103,3 +103,6 @@ synthetic nodes
 
 - If Expressions are Sentences that return a value, why is Throw considered an Expression and Return a Sentence?
   The right way to put it might be that Expression are nodes that can be used in places where a value is expected, while Sentences only have meaning as part of an effect-causing algorithm. Disregarding it's name, Return is used as a way to interrupt the execution of a body and exit it eagerly, so it doesn't really provide a value to it's context, thus it makes no sense to use it outside of a body. On the other hand, Throw might be very well considered a Sentence to all effects but, since it stops it's context execution, it can also be modeled as an Expression to allow its use in single line definitions.
+
+- types instead of interfaces?
+  At the time of writing this, interfaces with generics are not being treated as completely structural estructures. That causes some missbehaviour like `Self<'Raw'> !: Self<'Complete'>
