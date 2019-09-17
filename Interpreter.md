@@ -24,37 +24,58 @@ Although most RuntimeObjects are generated as result of calling a Class construc
 
 ## The Two-Stack Model
 
-We implement a classic two-stack model in order to support the Object-Oriented *Call-and-Return* mechanics and allow for multiple level of contexts and variable scopes. The Evaluation contains a stack of **Frames**, each one representing an evaluation context with its own local variables. To put it simply, when a new evaluation context is required (for example, when an object sends a message) a new Frame is added to the stack, set up with all the required local info (like, the `self` meta-variable and all the method parameters). Since only the top Frame gets executed, this effectively freezes all other contexts until the new one finishes or gets **interrupted**.
+We implement a classic two-stack model in order to support the Object-Oriented *Call-and-Return* mechanics and allow for multiple level of contexts and variable scopes. The Evaluation contains a stack of **Frames**, each one representing an evaluation context with its own local variables. To put it simply, when a new evaluation context is required (for example, when an object sends a message) a new Frame is added to the stack, set up with all the required local info (like, the `self` meta-variable and all the method parameters). Since only the top Frame gets executed, this effectively freezes all other contexts until the new one finishes or gets **interrupted**, at which point the control is returned to a Frame below.
+
+Within each Frame there is a second stack, named **Operand Stack**, that contains **RuntimeObject's ids** and is used as a state buffer to communicate **Pseudo-Bytecode Instructions**. It's common that an instruction will push operands to the Operand Stack for other future instruction to use.
+
+Finally, Frames also have a set of flags for **Resuming Interruptions**. When a Frame is suspended to give place to another, the foremost is usually marked with resume flags that state what interruptions its able to resume. If an interruption occurs, frames are popped and discarded from the Stack Frame until one able to resume it is found.
+
+The possible interruptions are:
+- `return`: A frame might raise a Return interruption to finalize a method evaluation. This interruption often carries the method's return value to the sender's Frame.
+- `result`: Used by frames created for giving a separate scope to a local evaluation (e.g. a frame created for each section of an if-then-else clause, where new variables should be scoped locally but a return statement would exit the parent context).
+- `exception`: Any frame could use this interruption to throw an exception and search for an appropriate handler.
+
+# Instructions
+
+The **compile** process turns any sequence of `Sentence`s into smaller pieces called **Instructions**. All methods, programs and test bodies need to become a list of instructions before they can be run. Each step of evaluation consumes and perform a single instruction, causing some effect on the Evaluation State (usually on the current Top Frame). Wollok Instructions are similar to other languages' bytecode instructions but, since they are not actually compiled to bytes, we can have some higher level ones that other languages replace with conditional jumps and gotos.
+
+The complete list of Instructions is as follows:
 
 
-- interruptions
+### LOAD
+
+### STORE
+
+### PUSH
+
+### GET
+
+### SET
+
+### SWAP
+
+### DUP
+
+### INSTANTIATE
+
+### INHERITS
+
+### CONDITIONAL_JUMP
+
+### CALL
+
+### INIT
+
+### IF_THEN_ELSE
+
+### TRY_CATCH_ALWAYS
+
+### INTERRUPT
+
+### RESUME_INTERRUPTION
 
 #[[TODO]]
 
-- step and debugging
-
-- compile
-
-- bytecode
-  = { kind: 'LOAD', name: Name }
-  | { kind: 'STORE', name: Name, lookup: boolean }
-  | { kind: 'PUSH', id: Id }
-  | { kind: 'GET', name: Name }
-  | { kind: 'SET', name: Name }
-  | { kind: 'SWAP' }
-  | { kind: 'DUP' }
-  | { kind: 'INSTANTIATE', module: Name, innerValue?: any }
-  | { kind: 'INHERITS', module: Name }
-  | { kind: 'CONDITIONAL_JUMP', count: number }
-  | { kind: 'CALL', message: Name, arity: number, lookupStart?: Name }
-  | { kind: 'INIT', arity: number, lookupStart: Name, initFields: boolean }
-  | { kind: 'IF_THEN_ELSE', thenHandler: List<Instruction>, elseHandler: List<Instruction> }
-  | { kind: 'TRY_CATCH_ALWAYS', body: List<Instruction>, catchHandler: List<Instruction>, alwaysHandler: List<Instruction> }
-  | { kind: 'INTERRUPT', interruption: Interruption }
-  | { kind: 'RESUME_INTERRUPTION' }
-
-- evaluation
+- step and debugging (actual evaluation interface)
 
 - natives
-
-- Why destructive?
