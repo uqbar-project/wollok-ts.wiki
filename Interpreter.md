@@ -24,7 +24,8 @@ Although most RuntimeObjects are generated as result of calling a Class construc
 
 ## The Two-Stack Model
 
-We implement a classic two-stack model in order to support the Object-Oriented *Call-and-Return* mechanics and allow for multiple level of contexts and variable scopes. The Evaluation contains a stack of **Frames**, each one representing an evaluation context with its own local variables. To put it simply, when a new evaluation context is required (for example, when an object sends a message) a new Frame is added to the stack, set up with all the required local info (like, the `self` meta-variable and all the method parameters).
+We implement a classic two-stack model in order to support the Object-Oriented *Call-and-Return* mechanics and allow for multiple level of contexts and variable scopes. The Evaluation contains a stack of **Frames**, each one representing an evaluation context with its own local variables. To put it simply, when a new evaluation context is required (for example, when an object sends a message) a new Frame is added to the stack, set up with all the required local info (like, the `self` meta-variable and all the method parameters). Since only the top Frame gets executed, this effectively freezes all other contexts until the new one finishes or gets **interrupted**.
+
 
 - interruptions
 
@@ -35,6 +36,22 @@ We implement a classic two-stack model in order to support the Object-Oriented *
 - compile
 
 - bytecode
+  = { kind: 'LOAD', name: Name }
+  | { kind: 'STORE', name: Name, lookup: boolean }
+  | { kind: 'PUSH', id: Id }
+  | { kind: 'GET', name: Name }
+  | { kind: 'SET', name: Name }
+  | { kind: 'SWAP' }
+  | { kind: 'DUP' }
+  | { kind: 'INSTANTIATE', module: Name, innerValue?: any }
+  | { kind: 'INHERITS', module: Name }
+  | { kind: 'CONDITIONAL_JUMP', count: number }
+  | { kind: 'CALL', message: Name, arity: number, lookupStart?: Name }
+  | { kind: 'INIT', arity: number, lookupStart: Name, initFields: boolean }
+  | { kind: 'IF_THEN_ELSE', thenHandler: List<Instruction>, elseHandler: List<Instruction> }
+  | { kind: 'TRY_CATCH_ALWAYS', body: List<Instruction>, catchHandler: List<Instruction>, alwaysHandler: List<Instruction> }
+  | { kind: 'INTERRUPT', interruption: Interruption }
+  | { kind: 'RESUME_INTERRUPTION' }
 
 - evaluation
 
