@@ -141,7 +141,7 @@ If the `amount` provided is negative the last `amount` instructions (including t
 ![CONDITIONAL_JUMP](https://drive.google.com/uc?authuser=0&id=10pYtIeC4pvPjVeB-PiocZMNlqK1WwCTw&export=download)
 
 ### CALL(message, arity, lookupStart?)
-Pops `arity` amount of arguments in reverse order and an extra object reference (to act as receiver) from the Operand Stack and sends the given `message` to it. This implies marking the current Top Frame for resuming `return` interruptions and pushing a new Frame to the Frame Stack where the receiver and arguments are saved as locals with the `self` and corresponding parameters names, respectively.
+Pops `arity` amount of arguments in reverse order and an extra object reference (to act as receiver) from the Operand Stack and sends the given `message` to it. This implies marking the current Top Frame for resuming `return` interruptions and pushing a new Frame to the Frame Stack where the receiver and arguments are saved as locals with the `self` and corresponding parameters names, respectively. Notice that this new Frame creation only occurs if the target method is *not* a native.
 
 The **method lookup** process will start on the module named `lookupStart` if provided, and default to the receiver's own module if not. After the method lookup process takes place the new Frame is set to execute the sequence of instructions compiled from its Body, or, if no method was found, a synthetic sequence of instructions to send the `messageNotUnderstood` message to `self`.
 
@@ -190,7 +190,37 @@ The popped reference is then pushed on the new Top Frame's Operand Stack.
 ![RESUME_INTERRUPTION](https://drive.google.com/uc?authuser=0&id=13ws4NcTdnG6w1bLTeH4-KYi5O3_Z84eP&export=download)
 
 # Natives
+Wollok methods defined as `native` require primitive implementations written in the host language. These implementations need to be provided to the interpreter in order to successfully evaluate most code.
 
-#[[TODO]]
+In Wollok-TS, native implementations are modeled as functions with the following type:
 
-- step and debugging (actual evaluation interface)
+```ts
+type NativeFunction = (self: RuntimeObject, ...args: (RuntimeObject | undefined)[]) => (evaluation: Evaluation) => void
+```
+
+These functions are expected to be provided within a TS object replicating the package structure of the owner. So, for example, a native method `m` for the class `package.subpackage.C` should be represented as the following structure:
+
+```ts
+{
+  package: {
+    subpackage: {
+      C: {
+        m: <place m primitive here>
+      }
+    }
+  }
+}
+```
+
+When a native method is called, the receiver and arguments are popped from the Operand Stack (as usual) and the native function is evaluated with those instances and the Evaluation State. The Native Function can then perform any transformation required on the Evalutuation.
+
+Notice that natives are executed on the message caller's Frame (instead of a new Frame, as any other calls) so, if the native resolution requires an isolated scope it should manually create one.
+
+An implementation for the *Wollok Runtime Environment*'s native methods can be found in the `/wre` folder of the project sources.
+
+# [[TODO]]
+These topics are still very experimental and needs a bit of refactor on the code. Will expand this article once the interface stabilizes, but the tests are good source information for the current implementation.
+- *setting up an evaluation for running stuff*
+- running a program
+- running tests
+- *step and debugging (actual evaluation interface)*
