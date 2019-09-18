@@ -70,18 +70,25 @@ The complete list of Instructions is as follows:
 ![INHERITS](https://drive.google.com/uc?authuser=0&id=1Di_m4wznwcjpEqJKkmOHwZgRo8Y79iT9&export=download)
 
 ### CONDITIONAL_JUMP
+![CONDITIONAL_JUMP](https://drive.google.com/uc?authuser=0&id=10pYtIeC4pvPjVeB-PiocZMNlqK1WwCTw&export=download)
 
 ### CALL
+![CALL](https://drive.google.com/uc?authuser=0&id=1H8b5M3l-pzOzj6-ayXCMJW89fbTG1Ktt&export=download)
 
 ### INIT
+![INIT](https://drive.google.com/uc?authuser=0&id=1e6nxt6AFLaP0DIgeuT74-IQxZ2CRkcZI&export=download)
 
 ### IF_THEN_ELSE
+![IF_THEN_ELSE](https://drive.google.com/uc?authuser=0&id=1XuIFWaAo5LA1BtyOjH4BlBGa8ltveWVZ&export=download)
 
 ### TRY_CATCH_ALWAYS
+![TRY_CATCH_ALWAYS](https://drive.google.com/uc?authuser=0&id=1RLC-C9S5s-LM1tsk6H5WNYScqy1S6ZO2&export=download)
 
 ### INTERRUPT
+![INTERRUPT](https://drive.google.com/uc?authuser=0&id=1mvqLWwiWz1OvcJykNcKI-SNMrsHqNSzj&export=download)
 
 ### RESUME_INTERRUPTION
+![RESUME_INTERRUPTION](https://drive.google.com/uc?authuser=0&id=13ws4NcTdnG6w1bLTeH4-KYi5O3_Z84eP&export=download)
 
 #[[TODO]]
 
