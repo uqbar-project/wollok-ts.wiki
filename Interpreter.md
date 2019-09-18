@@ -43,6 +43,7 @@ The complete list of Instructions is as follows:
 
 
 ### LOAD
+![LOAD](https://drive.google.com/open?id=1Kx79IGgE03geqeYewlBYMnlVdDQBxjeq)
 
 ### STORE
 
