@@ -43,7 +43,7 @@ The complete list of Instructions is as follows:
 
 
 ### LOAD
-![LOAD](https://drive.google.com/uc?export=download&id=1Kx79IGgE03geqeYewlBYMnlVdDQBxjeq)
+![LOAD](https://drive.google.com/uc?authuser=0&id=1Kx79IGgE03geqeYewlBYMnlVdDQBxjeq&export=download)            
 
 ### STORE
 
