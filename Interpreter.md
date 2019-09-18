@@ -1,3 +1,13 @@
+# Table of Content
+
+* [Intro](#Intro)
+* [Evaluation State](#Evaluation-State)
+  * [Runtime Objects](#Runtime-Objects)
+  * [The Two-Stack Model](#The-Two-Stack-Model)
+* [Instructions](#Instructions)
+* [Natives](#Natives)
+
+
 # Intro
 
 The **Interpreter** provides a set of tools to perform the evaluation of Wollok code. It can be used to build an **Evaluation State** from a **final stage `Environment` node** and use it to execute a *Program*, run a *Test* or evaluate any *Sentence*, either atomically or step-by-step.
@@ -30,6 +40,8 @@ Within each Frame there is a second stack, named **Operand Stack**, that contain
 
 Finally, Frames also have a set of flags for **Resuming Interruptions**. When a Frame is suspended to give place to another, the foremost is usually marked with resume flags that state what interruptions its able to resume. If an interruption occurs, frames are popped and discarded from the Stack Frame until one able to resume it is found.
 
+Raising an interruption is the only way to remove a Frame from the Stack Frame and it needs to be explicitly done. An evaluation with a Top Frame with no pending instructions to execute will **not** automatically drop the Frame and it's considered **stuck**.
+
 The possible interruptions are:
 - `return`: A frame might raise a Return interruption to finalize a method evaluation. This interruption often carries the method's return value to the sender's Frame.
 - `result`: Used by frames created for giving a separate scope to a local evaluation (e.g. a frame created for each section of an if-then-else clause, where new variables should be scoped locally but a return statement would exit the parent context).
@@ -42,56 +54,127 @@ The **compile** process turns any sequence of `Sentence`s into smaller pieces ca
 The complete list of Instructions is as follows:
 
 
-### LOAD
+### LOAD(name)
+Takes the reference stored on the local of the given `name` and pushes it in the operand stack.
+
+If there is no local with the given name in the top frame, the rest of the Frame Stack is searched, selecting the closest local with such name.
+
+If no local with the given name can be found in the entire Frame Stack an *EvaluationError* is raised.
+
 ![LOAD](https://drive.google.com/uc?authuser=0&id=18RFFD6BFWKRqEJtg2rT_OFBHWmmuw0hZ&export=download)
 
-### STORE
+### STORE(name, lookup)
+Pops the top of the Operand Stack and saves the obtained reference on the local with the given `name`.
+
+If there is no local with the given name in the top frame and `lookup` is set to `true`, the rest of the Frame Stack is searched, selecting the closest local with such name.
+
+If no local with the given name can be found in the entire Frame Stack or `lookup` is set to `false` a new local is created with the given `name` on the current Top Frame.
+
 ![STORE](https://drive.google.com/uc?authuser=0&id=1zRpxKzRiqvxZe7zDwXwPtmMemIi4kmp4&export=download)
 
-### PUSH
+### PUSH(id)
+Pushes the given `id` to the Operand Stack.
+
 ![PUSH](https://drive.google.com/uc?authuser=0&id=1fR0etNGlqTKTE5tsMrytr7cKnDNBDPGU&export=download)
 
-### GET
+### GET(name)
+Pops an object reference from the Operand Stack and pushes back the content of that object's field with the given `name`.
+
+If the object has no field with the given `name` it raises an EvaluationError.
+
 ![GET](https://drive.google.com/uc?authuser=0&id=1FBMzT-gFyCTDRyA5_zik11FWGR_1vKfU&export=download)
 
-### SET
+### SET(name)
+Pops a value and an object reference from the Operand Stack and sets that object's field with the given `name` to the popped value.
+
+If the object has no field with the given `name` a new field with that name is created.
+
 ![SET](https://drive.google.com/uc?authuser=0&id=17DN3VF0NNFYu-BMXOxRGIRSPBULJ9AXY&export=download)
 
 ### SWAP
+Pops the two topmost entries of the Operand Stack and pushes them back in the opposite order.
+
 ![SWAP](https://drive.google.com/uc?authuser=0&id=1eQtxJJmfUr1x4S6YkJvq-HtYSgddHuo1&export=download)
 
 ### DUP
+Pops the topmost entry of the Operand Stack and pushes it back twice.
+
 ![DUP](https://drive.google.com/uc?authuser=0&id=1c8n9BqtAS45Gp4zzfFNi_BTEyIFHbPkG&export=download)
 
-### INSTANTIATE
+### INSTANTIATE(moduleFullyQualifiedName, innerValue?)
+Creates an uninitialized instance of the module with the given `moduleFullyQualifiedName` and pushes a reference to it to the Operand Stack. The new instance is saved on the Evaluation.
+
+If an `innerValue` is provided, it's used as the newly created RuntimeObject inner value.
+
+It's important to note that this instruction only creates the structure for the instance but does not trigger the initialization process, so any non-primitive types that require to evaluate constructors or variable initialization will need to do so with the `INIT` instruction. 
+
 ![INSTANTIATE](https://drive.google.com/uc?authuser=0&id=1LNSrnzyvlFEgFg3e-WfbaT-dGRaxAB0E&export=download)
 
-### INHERITS
+### INHERITS(moduleFullyQualifiedName)
+Pops an object reference from the Operand Stack and pushes back a boolean reference indicating whether the referenced object inherits from the module with the given `moduleFullyQualifiedName`.
+
 ![INHERITS](https://drive.google.com/uc?authuser=0&id=1Di_m4wznwcjpEqJKkmOHwZgRo8Y79iT9&export=download)
 
-### CONDITIONAL_JUMP
+### CONDITIONAL_JUMP(amount)
+Pops a boolean reference from the Operand Stack and, if it's a reference to `true`, skips the following `amount` of instructions.
+
+If the popped operand is not a boolean reference an EvaluationError is raised.
+
+If the `amount` provided is negative the last `amount` instructions (including the current one) are set to be re-evaluated. Beware of this use, since without special handling this will cause an infinite loop.
+
 ![CONDITIONAL_JUMP](https://drive.google.com/uc?authuser=0&id=10pYtIeC4pvPjVeB-PiocZMNlqK1WwCTw&export=download)
 
-### CALL
+### CALL(message, arity, lookupStart?)
+Pops `arity` amount of arguments in reverse order and an extra object reference (to act as receiver) from the Operand Stack and sends the given `message` to it. This implies marking the current Top Frame for resuming `return` interruptions and pushing a new Frame to the Frame Stack where the receiver and arguments are saved as locals with the `self` and corresponding parameters names, respectively.
+
+The **method lookup** process will start on the module named `lookupStart` if provided, and default to the receiver's own module if not. After the method lookup process takes place the new Frame is set to execute the sequence of instructions compiled from its Body, or, if no method was found, a synthetic sequence of instructions to send the `messageNotUnderstood` message to `self`.
+
 ![CALL](https://drive.google.com/uc?authuser=0&id=1H8b5M3l-pzOzj6-ayXCMJW89fbTG1Ktt&export=download)
 
-### INIT
+### INIT(arity, lookupStart, initFields)
+Pops `arity` amount of arguments in reverse order and an extra object reference from the Operand Stack and evaluates the corresponding **constructor** on it. This implies marking the current Top Frame for resuming `return` interruptions and pushing a new Frame to the Frame Stack where the receiver and arguments are saved as locals with the `self` and corresponding parameters names, respectively.
+
+The **constructor lookup** process will start on the module named `lookupStart` if provided, and default to the receiver's own module if not. After the method lookup process takes place the new Frame is set to execute the sequence of instructions compiled from its Body. If no constructor was found an EvaluationError is raised.
+
+If `initFields` is `true`, the initialization will also perform the initialization of all fields **local and inherited**. This takes place **before** any constructor code is evaluated and should only be done once in each object's lifetime.
+
 ![INIT](https://drive.google.com/uc?authuser=0&id=1e6nxt6AFLaP0DIgeuT74-IQxZ2CRkcZI&export=download)
 
-### IF_THEN_ELSE
+### IF_THEN_ELSE(thenHandler, elseHandler)
+Pops a boolean reference from the Operand Stack and executes the `thenHandler` sequence of instructions if it's value is `true` and the `elseHandler` sequence if its `false`. If the popped reference is not boolean an EvaluationError is raised.
+
+Evaluating the handlers requires marking the current Top Frame for resuming `result` interruptions and pushing a new Frame to the Frame Stack.
+
 ![IF_THEN_ELSE](https://drive.google.com/uc?authuser=0&id=1XuIFWaAo5LA1BtyOjH4BlBGa8ltveWVZ&export=download)
 
-### TRY_CATCH_ALWAYS
+### TRY_CATCH_ALWAYS(body, catchHandler, alwaysHandler)
+This instructions marks the current frame to resume `result` interruptions and pushes three new Frames to the FrameStack:
+- The first one is marked to resume **all** interruptions and is used to evaluate the `alwaysHandler` sequence of instructions.
+- The second one is marked to resume `exception` interruptions and is used to evaluate the `catchHandler` sequence of instructions.
+- The third one is used to evaluate the `body` sequence of instructions.
+
+The received handlers should make sure that the `catchHandler` is always evaluated on exceptions and the `alwaysHandler` is always evaluated, no matter what.
+
 ![TRY_CATCH_ALWAYS](https://drive.google.com/uc?authuser=0&id=1RLC-C9S5s-LM1tsk6H5WNYScqy1S6ZO2&export=download)
 
-### INTERRUPT
+### INTERRUPT(interruption)
+Pops a reference from the Operand Stack and triggers the interruption process for the given `interruption`. 
+
+Starting with the current Top Frame, frames will be popped from the Frame Stack until one marked to resume the `interruption` is found. That Frame is then unmarked for the `interruption` and resumes executing.
+The popped reference is then pushed on the new Top Frame's Operand Stack.
+
 ![INTERRUPT](https://drive.google.com/uc?authuser=0&id=1mvqLWwiWz1OvcJykNcKI-SNMrsHqNSzj&export=download)
 
 ### RESUME_INTERRUPTION
+This instruction can only be executed on a frame marked to resume **all interruptions but one**. A reference is popped from the Operand Stack and the interruption process is triggered for the single currently unmarked interruption.
+
+Starting with the current Top Frame, frames will be popped from the Frame Stack until one marked to resume the selected interruption is found. That Frame is then unmarked for the interruption and resumes executing.
+The popped reference is then pushed on the new Top Frame's Operand Stack.
+
 ![RESUME_INTERRUPTION](https://drive.google.com/uc?authuser=0&id=13ws4NcTdnG6w1bLTeH4-KYi5O3_Z84eP&export=download)
+
+# Natives
 
 #[[TODO]]
 
 - step and debugging (actual evaluation interface)
-
-- natives
