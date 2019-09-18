@@ -43,23 +43,31 @@ The complete list of Instructions is as follows:
 
 
 ### LOAD
-![LOAD](https://drive.google.com/uc?authuser=0&id=1Kx79IGgE03geqeYewlBYMnlVdDQBxjeq&export=download)            
+![LOAD](https://drive.google.com/uc?authuser=0&id=18RFFD6BFWKRqEJtg2rT_OFBHWmmuw0hZ&export=download)
 
 ### STORE
+![STORE](https://drive.google.com/uc?authuser=0&id=1zRpxKzRiqvxZe7zDwXwPtmMemIi4kmp4&export=download)
 
 ### PUSH
+![PUSH](https://drive.google.com/uc?authuser=0&id=1fR0etNGlqTKTE5tsMrytr7cKnDNBDPGU&export=download)
 
 ### GET
+![GET](https://drive.google.com/uc?authuser=0&id=1FBMzT-gFyCTDRyA5_zik11FWGR_1vKfU&export=download)
 
 ### SET
+![SET](https://drive.google.com/uc?authuser=0&id=17DN3VF0NNFYu-BMXOxRGIRSPBULJ9AXY&export=download)
 
 ### SWAP
+![SWAP](https://drive.google.com/uc?authuser=0&id=1eQtxJJmfUr1x4S6YkJvq-HtYSgddHuo1&export=download)
 
 ### DUP
+![DUP](https://drive.google.com/uc?authuser=0&id=1c8n9BqtAS45Gp4zzfFNi_BTEyIFHbPkG&export=download)
 
 ### INSTANTIATE
+![INSTANTIATE](https://drive.google.com/uc?authuser=0&id=1LNSrnzyvlFEgFg3e-WfbaT-dGRaxAB0E&export=download)
 
 ### INHERITS
+![INHERITS](https://drive.google.com/uc?authuser=0&id=1Di_m4wznwcjpEqJKkmOHwZgRo8Y79iT9&export=download)
 
 ### CONDITIONAL_JUMP
 
