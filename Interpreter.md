@@ -6,7 +6,7 @@
   * [The Two-Stack Model](#The-Two-Stack-Model)
 * [Instructions](#Instructions)
   * [LOAD](#LOADname)
-  * [STORE](#STOREname,-lookup)
+  * [STORE](#STOREname-lookup)
   * [PUSH](#PUSHid)
   * [GET](#GETname)
   * [SET](#SETname)
