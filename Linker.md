@@ -32,7 +32,7 @@ The *Linker* phase receives as input a set of isolated [[filled|Filler]] package
 
 ### Package Merging
 
-All the received *Package* nodes are recursively combined into a single tree, with the *Environment* as root. Any two packages that would end having the same **fully qualified name** are combined into a single one containing the union of the other two.
+All the received *Package* nodes are recursively combined into a single tree, with the *Environment* as root. Any two packages that would end having the same **fully qualified name** are combined into a single one containing the union of the other two. If two merged packages contain **Entities** with the same names, the former will be replaced by the later.
 
 ![package merging](https://drive.google.com/uc?authuser=0&id=1bhNRyBA7GNCk0QDsj2Ahouv7xYPsxM9N&export=download)
 
