@@ -1,3 +1,15 @@
+# Table of Content
+
+* [Intro](#Intro)
+* [Purpose](#Purpose)
+* [Environment](#Environment)
+* [Linking Process](#Linking-Process)
+  * [Package Merging](#Package-Merging)
+  * [Identifier Assignation](#Identifier-Assignation)
+  * [Scoping](#Scoping)
+* [Updating an Environment](Updating-an-Environment)
+
+
 # Intro
 
 The **Linking** phase of [[the Language Pipeline]] takes place after all nodes have been [[filled|Filler]] and combines them to form a single linked **[Environment](#Environment)**, where all nodes are uniquely identified and all **References** are traceable to their target node.
