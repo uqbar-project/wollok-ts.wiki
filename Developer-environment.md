@@ -3,6 +3,21 @@
 
 TODO: bring here README.md documentation
 
+### Settings
+
+You can edit User settings of your VSCode (File > Preferences > Settings, search for TSLint, tab User, look for Edit in settings.json link)
+
+```json
+{
+    "window.zoomLevel": 1,
+    "editor.fontFamily": "Fira Code",    
+    "editor.fontLigatures": true,
+    "editor.tabSize": 2,
+    "javascript.implicitProjectConfig.checkJs": true,
+    "tslint.autoFixOnSave": true,
+}
+```
+
 ## Linter
 
 TODO
