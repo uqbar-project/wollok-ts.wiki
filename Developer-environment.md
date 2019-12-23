@@ -25,7 +25,6 @@ You might also want to copy the following configurations to your user settings (
   "window.menuBarVisibility": "default",
   "window.zoomLevel": 0,
   "workbench.statusBar.feedback.visible": false,
-  "workbench.activityBar.visible": false,
   "workbench.startupEditor": "none",
   "explorer.openEditors.visible": 0,
   "files.exclude": {
