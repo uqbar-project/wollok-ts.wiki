@@ -10,7 +10,7 @@ Before anything else, you will need a *TypeScript* editor. We recomend [Visual S
 - [Git Lens](https://marketplace.visualstudio.com/items?itemName=eamodio.gitlens)
 - [Test Explorer UI](https://marketplace.visualstudio.com/items?itemName=hbenl.vscode-test-explorer)
 - [Mocha Test Explorer](https://marketplace.visualstudio.com/items?itemName=hbenl.vscode-mocha-test-adapter)
-- 
+ 
 Optional extra plugins could be:
 
 - [Prettier - Code Formatter](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode)
@@ -21,6 +21,7 @@ Optional extra plugins could be:
 You might also want to copy the following configurations to your user settings (`ctrl+,` or File > Preferences > Settings, search for TSLint, tab User, look for Edit in settings.json link):
 
 ```json
+{
   "window.menuBarVisibility": "default",
   "window.zoomLevel": 0,
   "workbench.statusBar.feedback.visible": false,
