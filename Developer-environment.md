@@ -96,4 +96,15 @@ They are located in `test` folder.
 
 ## Debugging
 
-TODO: Add configuration
+The folder `.vscode` has a `launch.json` file which configures everything for running tests in an embedded VSCode environment. You can set a breakpoint and run the tests:
+
+![ezgif com-video-to-gif](https://user-images.githubusercontent.com/4549002/71355164-00925e00-255d-11ea-9a83-c37f420d4e61.gif)
+
+More on debugging:
+
+- [Debugging in Visual Studio Code](https://code.visualstudio.com/docs/editor/debugging)
+- [Debugging Typescript in VS Code](https://code.visualstudio.com/docs/typescript/typescript-debugging)
+- [How to debug Typescript in VS Code](https://medium.com/@PhilippKief/how-to-debug-typescript-with-vs-code-9cec93b4ae56)
+
+
+
