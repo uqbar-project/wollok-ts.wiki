@@ -83,7 +83,9 @@ A full list of the available scripts is listed on the `package.json` file, on th
 
 ## Linter
 
-TODO
+Linter should follow settings above defined. Be sure to use Typescript version from the Workspace and not from current VSC installation:
+
+![settingTSversion](https://user-images.githubusercontent.com/4549002/71355632-68957400-255e-11ea-808b-39ec97abff5c.gif)
 
 ## Testing
 
@@ -105,6 +107,12 @@ More on debugging:
 - [Debugging in Visual Studio Code](https://code.visualstudio.com/docs/editor/debugging)
 - [Debugging Typescript in VS Code](https://code.visualstudio.com/docs/typescript/typescript-debugging)
 - [How to debug Typescript in VS Code](https://medium.com/@PhilippKief/how-to-debug-typescript-with-vs-code-9cec93b4ae56)
+
+### Debugging a single test
+
+You can use **Test Explorer with Mocha**, if you follow current instructions and install plugins Test Explorer and Mocha Test Explorer. Then, you can go to the Test Explorer tab and run/debug a single test from the left sidebar:
+
+![debuggingWollokTs2](https://user-images.githubusercontent.com/4549002/71355441-cd040380-255d-11ea-82b6-1cb7c19c1c7a.gif)
 
 
 
