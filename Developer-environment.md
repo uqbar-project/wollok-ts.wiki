@@ -114,4 +114,8 @@ You can use **Test Explorer with Mocha**, if you follow current instructions and
 
 ![debuggingWollokTs2](https://user-images.githubusercontent.com/4549002/71355441-cd040380-255d-11ea-82b6-1cb7c19c1c7a.gif)
 
+Or, if you prefer using the console:
 
+```bash
+npm run test:unit -- -f <test>
+```
