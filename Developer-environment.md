@@ -32,7 +32,6 @@ You might also want to copy the following configurations to your user settings (
     ".vscode": true,
     "node_modules": true,
   },
-  "git.enabled": false,
   "explorer.autoReveal": true,
   "editor.tabSize": 2,
   "editor.formatOnSave": true,
