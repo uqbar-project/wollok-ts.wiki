@@ -127,7 +127,7 @@ Pops and discards the current frame's context and replaces it with its parent. T
 ---
 
 ### SWAP
-Pops the two topmost entries of the Operand Stack and pushes them back in the opposite order.
+Pops the two topmost entries of the current frame's operand stack and pushes them back in the opposite order.
 
 ![SWAP](https://drive.google.com/uc?authuser=0&id=1eQtxJJmfUr1x4S6YkJvq-HtYSgddHuo1&export=download)
 
