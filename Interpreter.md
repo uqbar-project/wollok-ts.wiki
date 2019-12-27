@@ -8,8 +8,7 @@
   * [LOAD](#LOADname)
   * [STORE](#STOREname-lookup)
   * [PUSH](#PUSHid)
-  * [GET](#GETname)
-  * [SET](#SETname)
+  * [POP](#POP)
   * [SWAP](#SWAP)
   * [DUP](#DUP)
   * [INSTANTIATE](#INSTANTIATEmodulefullyqualifiedname-innervalue)
@@ -69,6 +68,7 @@ The **compile** process turns any sequence of `Sentence`s into smaller pieces ca
 
 The complete list of Instructions is as follows:
 
+---
 
 ### LOAD(name)
 Reads the local of the given `name` from the current frame's context and pushes it in its operand stack.
@@ -81,6 +81,7 @@ If there is no local with the given name in the current frame's context, the par
 
 If no local with the given name can be found in the entire context hierarchy an *EvaluationError* is raised.
 
+---
 
 ### STORE(name, lookup)
 Pops the top of the current frame's operand stack and saves it as the given `name` on its context.
@@ -93,24 +94,21 @@ If no local with the given name can be found in the entire context hierarchy or 
 
 ![STORE](https://drive.google.com/uc?authuser=0&id=1zRpxKzRiqvxZe7zDwXwPtmMemIi4kmp4&export=download)
 
+---
+
 ### PUSH(id)
-Pushes the given `id` to the Operand Stack.
+Pushes the given `id` to the current frame's operand stack.
 
 ![PUSH](https://drive.google.com/uc?authuser=0&id=1fR0etNGlqTKTE5tsMrytr7cKnDNBDPGU&export=download)
 
-### GET(name)
-Pops an object reference from the Operand Stack and pushes back the content of that object's field with the given `name`.
+---
 
-If the object has no field with the given `name` it raises an EvaluationError.
+### POP
+Pops and discards the top of the current frame's operand stack.
 
-![GET](https://drive.google.com/uc?authuser=0&id=1FBMzT-gFyCTDRyA5_zik11FWGR_1vKfU&export=download)
+![POP](https://drive.google.com/uc?authuser=0&id=1fR0etNGlqTKTE5tsMrytr7cKnDNBDPGU&export=download)
 
-### SET(name)
-Pops a value and an object reference from the Operand Stack and sets that object's field with the given `name` to the popped value.
-
-If the object has no field with the given `name` a new field with that name is created.
-
-![SET](https://drive.google.com/uc?authuser=0&id=17DN3VF0NNFYu-BMXOxRGIRSPBULJ9AXY&export=download)
+---
 
 ### SWAP
 Pops the two topmost entries of the Operand Stack and pushes them back in the opposite order.
