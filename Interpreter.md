@@ -131,24 +131,32 @@ Pops the two topmost entries of the current frame's operand stack and pushes the
 
 ![SWAP](https://drive.google.com/uc?authuser=0&id=1eQtxJJmfUr1x4S6YkJvq-HtYSgddHuo1&export=download)
 
+---
+
 ### DUP
-Pops the topmost entry of the Operand Stack and pushes it back twice.
+Pops the topmost entry of the current frame's operand stack and pushes it back twice.
 
 ![DUP](https://drive.google.com/uc?authuser=0&id=1c8n9BqtAS45Gp4zzfFNi_BTEyIFHbPkG&export=download)
 
+---
+
 ### INSTANTIATE(moduleFullyQualifiedName, innerValue?)
-Creates an uninitialized instance of the module with the given `moduleFullyQualifiedName` and pushes a reference to it to the Operand Stack. The new instance is saved on the Evaluation.
+Creates an uninitialized instance of the module with the given `moduleFullyQualifiedName` and pushes a reference to it into the current frame's operand stack.
+
+![INSTANTIATE](https://drive.google.com/uc?authuser=0&id=1LNSrnzyvlFEgFg3e-WfbaT-dGRaxAB0E&export=download)
 
 If an `innerValue` is provided, it's used as the newly created RuntimeObject inner value.
 
 It's important to note that this instruction only creates the structure for the instance but does not trigger the initialization process, so any non-primitive types that require to evaluate constructors or variable initialization will need to do so with the `INIT` instruction. 
 
-![INSTANTIATE](https://drive.google.com/uc?authuser=0&id=1LNSrnzyvlFEgFg3e-WfbaT-dGRaxAB0E&export=download)
+---
 
 ### INHERITS(moduleFullyQualifiedName)
-Pops an object reference from the Operand Stack and pushes back a boolean reference indicating whether the referenced object inherits from the module with the given `moduleFullyQualifiedName`.
+Pops an object reference from the current frame's operand stack and pushes back a boolean reference indicating whether the referenced object inherits from the module with the given `moduleFullyQualifiedName`.
 
 ![INHERITS](https://drive.google.com/uc?authuser=0&id=1Di_m4wznwcjpEqJKkmOHwZgRo8Y79iT9&export=download)
+
+---
 
 ### CONDITIONAL_JUMP(amount)
 Pops a boolean reference from the Operand Stack and, if it's a reference to `true`, skips the following `amount` of instructions.
