@@ -99,14 +99,28 @@ If no local with the given name can be found in the entire context hierarchy or 
 ### PUSH(id)
 Pushes the given `id` to the current frame's operand stack.
 
-![PUSH](https://drive.google.com/uc?authuser=0&id=1fR0etNGlqTKTE5tsMrytr7cKnDNBDPGU&export=download)
+![PUSH](https://drive.google.com/uc?authuser=0&id=1o7NeaRZyy8n1w5auyVzbWgVOCtgDMOBx&export=download)
 
 ---
 
 ### POP
 Pops and discards the top of the current frame's operand stack.
 
-![POP](https://drive.google.com/uc?authuser=0&id=1o7NeaRZyy8n1w5auyVzbWgVOCtgDMOBx&export=download)
+![POP](https://drive.google.com/uc?authuser=0&id=1fR0etNGlqTKTE5tsMrytr7cKnDNBDPGU&export=download)
+
+---
+
+### PUSH_CONTEXT(exceptionHandler)
+Creates a new context and sets it as the current frame's context. The new context will be a direct child of the previous context.
+
+![PUSH_CONTEXT](https://drive.google.com/uc?authuser=0&id=1RY3iDwUueKmhktcUPALr197zFdU8waqP&export=download)
+
+---
+
+### POP_CONTEXT
+Pops and discards the current frame's context and replaces it with its parent. The root context can't be popped.
+
+![POP_CONTEXT](https://drive.google.com/uc?authuser=0&id=1hq2EjHiTEfln0kKVW54MgzcNVkawlCZA&export=download)
 
 ---
 
