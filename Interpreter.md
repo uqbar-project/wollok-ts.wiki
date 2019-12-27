@@ -106,7 +106,7 @@ Pushes the given `id` to the current frame's operand stack.
 ### POP
 Pops and discards the top of the current frame's operand stack.
 
-![POP](https://drive.google.com/uc?authuser=0&id=1fR0etNGlqTKTE5tsMrytr7cKnDNBDPGU&export=download)
+![POP](https://drive.google.com/uc?authuser=0&id=1o7NeaRZyy8n1w5auyVzbWgVOCtgDMOBx&export=download)
 
 ---
 
