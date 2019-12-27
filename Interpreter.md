@@ -71,20 +71,25 @@ The complete list of Instructions is as follows:
 
 
 ### LOAD(name)
-Takes the reference stored on the local of the given `name` and pushes it in the operand stack.
-
-If there is no local with the given name in the top frame, the rest of the Frame Stack is searched, selecting the closest local with such name.
-
-If no local with the given name can be found in the entire Frame Stack an *EvaluationError* is raised.
+Reads the local of the given `name` from the current frame's context and pushes it in its operand stack.
 
 ![LOAD](https://drive.google.com/uc?authuser=0&id=18RFFD6BFWKRqEJtg2rT_OFBHWmmuw0hZ&export=download)
 
+If there is no local with the given name in the current frame's context, the parent contexts are searched, selecting the closest local with such name.
+
+![LOAD](https://drive.google.com/uc?authuser=0&id=1UXGRU0Syzx97IwuZmmAVcZXLiiszfdnN&export=download)
+
+If no local with the given name can be found in the entire context hierarchy an *EvaluationError* is raised.
+
+
 ### STORE(name, lookup)
-Pops the top of the Operand Stack and saves the obtained reference on the local with the given `name`.
+Pops the top of the current frame's operand stack and saves it as the given `name` on its context.
 
-If there is no local with the given name in the top frame and `lookup` is set to `true`, the rest of the Frame Stack is searched, selecting the closest local with such name.
+If there is no local with the given name in the current frame's context and `lookup` is set to `true`, the rest of the context hierarchy is searched, selecting the closest local with such name.
 
-If no local with the given name can be found in the entire Frame Stack or `lookup` is set to `false` a new local is created with the given `name` on the current Top Frame.
+![STORE](https://drive.google.com/uc?authuser=0&id=1GaJ8o_h7ZiYYNEbkGwsSXBc_opeUadFs&export=download)
+
+If no local with the given name can be found in the entire context hierarchy or `lookup` is set to `false` a new local is created with the given `name` on the current Top Frame.
 
 ![STORE](https://drive.google.com/uc?authuser=0&id=1zRpxKzRiqvxZe7zDwXwPtmMemIi4kmp4&export=download)
 
