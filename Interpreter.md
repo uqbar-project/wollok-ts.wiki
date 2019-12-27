@@ -9,6 +9,8 @@
   * [STORE](#STOREname-lookup)
   * [PUSH](#PUSHid)
   * [POP](#POP)
+  * [PUSH_CONTEXT](#PUSH_CONTEXTexceptionHandler)
+  * [POP_CONTEXT](#POP_CONTEXT)
   * [SWAP](#SWAP)
   * [DUP](#DUP)
   * [INSTANTIATE](#INSTANTIATEmodulefullyqualifiedname-innervalue)
