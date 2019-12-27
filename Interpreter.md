@@ -158,14 +158,25 @@ Pops an object reference from the current frame's operand stack and pushes back 
 
 ---
 
-### CONDITIONAL_JUMP(amount)
-Pops a boolean reference from the Operand Stack and, if it's a reference to `true`, skips the following `amount` of instructions.
+### JUMP(amount)
+Skips the following `amount` of instructions.
 
-If the popped operand is not a boolean reference an EvaluationError is raised.
+![JUMP](https://drive.google.com/uc?authuser=0&id=1jfIh2SZMU7lUlQ1KYuwRKKdoog200KTr&export=download)
 
 If the `amount` provided is negative the last `amount` instructions (including the current one) are set to be re-evaluated. Beware of this use, since without special handling this will cause an infinite loop.
 
+---
+
+### CONDITIONAL_JUMP(amount)
+Pops a boolean reference from the current frame's operand stack and, if it's a reference to `true`, skips the following `amount` of instructions.
+
 ![CONDITIONAL_JUMP](https://drive.google.com/uc?authuser=0&id=10pYtIeC4pvPjVeB-PiocZMNlqK1WwCTw&export=download)
+
+If the popped operand is not a boolean reference an *EvaluationError* is raised.
+
+If the `amount` provided is negative the last `amount` instructions (including the current one) are set to be re-evaluated. Beware of this use, since without special handling this will cause an infinite loop.
+
+---
 
 ### CALL(message, arity, lookupStart?)
 Pops `arity` amount of arguments in reverse order and an extra object reference (to act as receiver) from the Operand Stack and sends the given `message` to it. This implies marking the current Top Frame for resuming `return` interruptions and pushing a new Frame to the Frame Stack where the receiver and arguments are saved as locals with the `self` and corresponding parameters names, respectively. Notice that this new Frame creation only occurs if the target method is *not* a native.
