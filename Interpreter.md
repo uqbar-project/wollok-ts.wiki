@@ -15,6 +15,7 @@
   * [DUP](#DUP)
   * [INSTANTIATE](#INSTANTIATEmodulefullyqualifiedname-innervalue)
   * [INHERITS](#INHERITSmoduleFullyQualifiedName)
+  * [JUMP](#JUMPamount)
   * [CONDITIONAL_JUMP](#CONDITIONAL_JUMPamount)
   * [CALL](#CALLmessage-arity-lookupstart)
   * [INIT](#INITarity-lookupstart-initfields)
