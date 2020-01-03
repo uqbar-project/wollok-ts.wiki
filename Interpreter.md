@@ -18,7 +18,7 @@
   * [JUMP](#JUMPamount)
   * [CONDITIONAL_JUMP](#CONDITIONAL_JUMPamount)
   * [CALL](#CALLmessage-arity-lookupstart)
-  * [INIT](#INITarity-lookupstart-initfields)
+  * [INIT](#INITarity-lookupstart-optional)
   * [IF_THEN_ELSE](#IF_THEN_ELSEthenHandler-elseHandler)
   * [TRY_CATCH_ALWAYS](#TRY_CATCH_ALWAYSbody-catchHandler-alwaysHandler)
   * [INTERRUPT](#INTERRUPTinterruption)
@@ -180,20 +180,36 @@ If the `amount` provided is negative the last `amount` instructions (including t
 ---
 
 ### CALL(message, arity, lookupStart?)
-Pops `arity` amount of arguments in reverse order and an extra object reference (to act as receiver) from the current frame's operand stack and sends the given `message` to it. This implies pushing a new Frame to the frame stack associated to a new context (child of the receiver's context) where arguments are saved as locals with the corresponding parameters names. Notice that this new Frame creation only occurs if the target method is *not* a native.
-
-The **method lookup** process will start on the module named `lookupStart` if provided, and default to the receiver's own module if not. After the method lookup process takes place the new Frame is set to execute the sequence of instructions compiled from its Body, or, if no method was found, a synthetic sequence of instructions to send the `messageNotUnderstood` message to `self`.
+Pops `arity` amount of arguments in reverse order and an extra object reference (to act as receiver) from the current frame's operand stack and sends the given `message` to it. This implies pushing a new Frame to the frame stack associated to a new context (child of the receiver's context) where arguments are saved as locals with the corresponding parameters names.
 
 ![CALL](https://drive.google.com/uc?authuser=0&id=1H8b5M3l-pzOzj6-ayXCMJW89fbTG1Ktt&export=download)
 
-### INIT(arity, lookupStart, initFields)
-Pops `arity` amount of arguments in reverse order and an extra object reference from the Operand Stack and evaluates the corresponding **constructor** on it. This implies marking the current Top Frame for resuming `return` interruptions and pushing a new Frame to the Frame Stack where the receiver and arguments are saved as locals with the `self` and corresponding parameters names, respectively.
+Notice that new Frames are only created for **non native** methods. Native functions will be executed on the current frame as is and shall manually create any new frame or context as needed.
 
-The **constructor lookup** process will start on the module named `lookupStart` if provided, and default to the receiver's own module if not. After the method lookup process takes place the new Frame is set to execute the sequence of instructions compiled from its Body. If no constructor was found an EvaluationError is raised.
+The **method lookup** process will start on the module named `lookupStart` if provided, and default to the receiver's own module if not. After the method lookup process takes place the new Frame is set to execute the sequence of instructions compiled from its Body, or, if no method was found, a synthetic sequence of instructions to send the `messageNotUnderstood` message to `self`.
+
+---
+
+### INIT(arity, lookupStart, optional)
+Pops `arity` amount of arguments in reverse order and an extra object reference from the current frame's operand stack and evaluates the corresponding **constructor** on it. This implies pushing a new Frame to the frame stack associated to a new context (child of the receiver's context) where arguments are saved as locals with the corresponding parameters names.
+
+![INIT](https://drive.google.com/uc?authuser=0&id=1e6nxt6AFLaP0DIgeuT74-IQxZ2CRkcZI&export=download)
+
+The **constructor lookup** process will start on the module named `lookupStart` if provided, and default to the receiver's own module if not. After the method lookup process takes place the new Frame is set to execute the sequence of instructions compiled from its Body. If no constructor was found an *EvaluationError* is raised unless the `optional` parameter is set to `true`.
+
+Notice that calling this instruction to evaluate an instance's constructor will also recursively evaluate all base constructors inherited from the superclasses.
+
+---
+
+### INIT(arity, lookupStart, optional)
+Pops `arity` amount of arguments in reverse order and an extra object reference from the current frame's operand stack and evaluates the corresponding **constructor** on it. This implies pushing a new Frame to the frame stack associated to a new context (child of the receiver's context) where arguments are saved as locals with the corresponding parameters names.
+
+The **constructor lookup** process will start on the module named `lookupStart` if provided, and default to the receiver's own module if not. After the method lookup process takes place the new Frame is set to execute the sequence of instructions compiled from its Body. If no constructor was found an EvaluationError is raised unless the `optional` parameter is set to `true`.
 
 If `initFields` is `true`, the initialization will also perform the initialization of all fields **local and inherited**. This takes place **before** any constructor code is evaluated and should only be done once in each object's lifetime.
 
 ![INIT](https://drive.google.com/uc?authuser=0&id=1e6nxt6AFLaP0DIgeuT74-IQxZ2CRkcZI&export=download)
+
 
 ### IF_THEN_ELSE(thenHandler, elseHandler)
 Pops a boolean reference from the Operand Stack and executes the `thenHandler` sequence of instructions if it's value is `true` and the `elseHandler` sequence if its `false`. If the popped reference is not boolean an EvaluationError is raised.
