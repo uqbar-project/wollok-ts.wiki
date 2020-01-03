@@ -21,7 +21,7 @@
   * [INIT](#INITarity-lookupstart-optional)
   * [INIT_NAMED](#INIT_NAMEDargumentNames)
   * [INTERRUPT](#INTERRUPT)
-  * [RESUME_INTERRUPTION](#RESUME_INTERRUPTION)
+  * [RETURN](#RETURN)
 * [Natives](#Natives)
 
 
@@ -38,31 +38,32 @@ Following is a summary of the main abstractions and concepts involved in this pr
 
 An *Evaluation State* (or just `Evaluation`) is the main data structure used by the Interpreter. It represents the current state of an execution, along with all the runtime and static information to perform it.
 
-The Evaluation contains the **Environment** its based on, a list (indexed by id) of all the **Runtime Objects**, and the **Frame Stack**.
+The Evaluation contains the **Environment** its based on, a list (indexed by id) of all the **Runtime Objects**, a list (also indexed by id) of **Contexts** and the **Frame Stack**.
 
 Due to performance reasons, the evaluation and many of its sub-structures, are **stateful mutable objects** and most operations on it are destructive, so special care should be taken of making a copy of any instance which state is meant to be preserved.
 
+## Contexts
+**Contexts** are used to store variables' values and provide nested scopes for executions. Each context contains a map of local variable names to ids and defines a single other context as its parent. When a variable is read during execution, the active context's searches its locals and, if the target variable is not found, the search continues on its parent context.
+
+Every *Frame* and *Runtime Object* has its own context. 
+
+Contexts might also have a handler for interruptions, indicating what code should be executed in case an interruption occurs while that context is active (See [the INTERRUPT instruction](#INTERRUPT) for more info).
+
 ## Runtime Objects
 
-**`RuntimeObject`s** are, as the name implies, runtime representations of objects. An Evaluation contains one RuntimeObject for every Singleton and Class instance used on the execution. These have an unique `id`, a map of *fields* to track their current inner state and, sometimes, an `innerValue` used to store primitive inner representations (such as *TypeScript Numbers* for instances of `wollok.lang.Number`).
+**`RuntimeObject`s** are, as the name implies, runtime representations of objects. An Evaluation contains one RuntimeObject for every Singleton and Class instance used on the execution. These have a unique `id`, its module's *fully qualified name* and, sometimes, an `innerValue` used to store primitive inner representations (such as *TypeScript Numbers* for instances of `wollok.lang.Number`). The instance's fields and `self` reference are stored in a *Context* with the same id as the *Runtime Object*.
 
 Although most RuntimeObjects are generated as result of calling a Class constructor, some others need to be created as part of the Evaluation initialization (such as the named Singleton instances and special objects like `null`) and many are built on demand (like numbers, strings and other literals).
 
 
 ## The Two-Stack Model
 
-We implement a classic two-stack model in order to support the Object-Oriented *Call-and-Return* mechanics and allow for multiple level of contexts and variable scopes. The Evaluation contains a stack of **Frames**, each one representing an evaluation context with its own local variables. To put it simply, when a new evaluation context is required (for example, when an object sends a message) a new Frame is added to the stack, set up with all the required local info (like, the `self` meta-variable and all the method parameters). Since only the top Frame gets executed, this effectively freezes all other contexts until the new one finishes or gets **interrupted**, at which point the control is returned to a Frame below.
+We implement a classic two-stack model in order to support the Object-Oriented *Call-and-Return* mechanics. The Evaluation contains a stack of **Frames**, each one representing the evaluation of a single method with its own context. To put it simply, when a new evaluation scope is required (for example, when an object sends a message) a new Frame is added to the stack with a brand new *Context*, set up with all the required local info (like, the `self` meta-variable and all the method parameters). Since only the top Frame gets executed, this effectively freezes all other method executions until the new one finishes or gets **interrupted**, at which point the control is returned to a Frame below.
 
-Within each Frame there is a second stack, named **Operand Stack**, that contains **RuntimeObject's ids** and is used as a state buffer to communicate **Pseudo-Bytecode Instructions**. It's common that an instruction will push operands to the Operand Stack for other future instruction to use.
+An evaluation with a Top Frame with no pending instructions to execute will **not** automatically drop the Frame and it's considered **stuck**.
 
-Finally, Frames also have a set of flags for **Resuming Interruptions**. When a Frame is suspended to give place to another, the foremost is usually marked with resume flags that state what interruptions its able to resume. If an interruption occurs, frames are popped and discarded from the Stack Frame until one able to resume it is found.
+Within each Frame there is a second stack, named **Operand Stack**, that contains **RuntimeObject's ids** and is used as a state buffer to communicate **Pseudo-Bytecode Instructions**. It's common that an instruction will push operands to the Operand Stack for other future instruction to use (See [Natives](#Natives)).
 
-Raising an interruption is the only way to remove a Frame from the Stack Frame and it needs to be explicitly done. An evaluation with a Top Frame with no pending instructions to execute will **not** automatically drop the Frame and it's considered **stuck**.
-
-The possible interruptions are:
-- `return`: A frame might raise a Return interruption to finalize a method evaluation. This interruption often carries the method's return value to the sender's Frame.
-- `result`: Used by frames created for giving a separate scope to a local evaluation (e.g. a frame created for each section of an if-then-else clause, where new variables should be scoped locally but a return statement would exit the parent context).
-- `exception`: Any frame could use this interruption to throw an exception and search for an appropriate handler.
 
 # Instructions
 
@@ -183,7 +184,8 @@ Pops `arity` amount of arguments in reverse order and an extra object reference 
 
 ![CALL](https://drive.google.com/uc?authuser=0&id=1H8b5M3l-pzOzj6-ayXCMJW89fbTG1Ktt&export=download)
 
-Notice that new Frames are only created for **non native** methods. Native functions will be executed on the current frame as is and shall manually create any new frame or context as needed.
+Notice that new Frames are only created for **non native** methods. Native functions will be executed on the current frame as is and shall manually create any new frame or context as needed. See An evaluation with a Top Frame with no pending instructions to execute will **not** automatically drop the Frame and it's considered **stuck**.
+
 
 The **method lookup** process will start on the module named `lookupStart` if provided, and default to the receiver's own module if not. After the method lookup process takes place the new Frame is set to execute the sequence of instructions compiled from its Body, or, if no method was found, a synthetic sequence of instructions to send the `messageNotUnderstood` message to `self`.
 
@@ -220,13 +222,14 @@ On the other hand, if the current frame's context **does not** have an *Interrup
 
 The search for an interruption handler will continue until one frame successfully handles the interruption or the root frame is popped, which causes the evaluation fail with an error.
 
-### RESUME_INTERRUPTION
-This instruction can only be executed on a frame marked to resume **all interruptions but one**. A reference is popped from the Operand Stack and the interruption process is triggered for the single currently unmarked interruption.
+### RETURN
+A reference is popped from the current frame's operand stack and pushed to the frame under it. After that, the current frame is discarded.
 
-Starting with the current Top Frame, frames will be popped from the Frame Stack until one marked to resume the selected interruption is found. That Frame is then unmarked for the interruption and resumes executing.
-The popped reference is then pushed on the new Top Frame's Operand Stack.
+![RETURN](https://drive.google.com/uc?authuser=0&id=1LT1NjdMiwnQJivvbOnpohSCdiGFBQO1E&export=download)
 
-![RESUME_INTERRUPTION](https://drive.google.com/uc?authuser=0&id=13ws4NcTdnG6w1bLTeH4-KYi5O3_Z84eP&export=download)
+This instruction is the main mechanism to terminate a frame execution and pass values between frames. Most methods will likely finish their instruction sequences with a call to this instruction.
+
+---
 
 # Natives
 Wollok methods defined as `native` require primitive implementations written in the host language. These implementations need to be provided to the interpreter in order to successfully evaluate most code.
@@ -251,9 +254,9 @@ These functions are expected to be provided within a TS object replicating the p
 }
 ```
 
-When a native method is called, the receiver and arguments are popped from the Operand Stack (as usual) and the native function is evaluated with those instances and the Evaluation State. The Native Function can then perform any transformation required on the Evalutuation.
+When a native method is called, the receiver and arguments are popped from the current frame's operand stack (as usual) and the native function is evaluated with those instances and the Evaluation State. The Native Function can then perform any transformation required on the Evalutuation.
 
-Notice that natives are executed on the message caller's Frame (instead of a new Frame, as any other calls) so, if the native resolution requires an isolated scope it should manually create one.
+Notice that natives are executed on the message caller's Frame (instead of a new Frame, as any other calls) so, if the native resolution requires an isolated scope it should manually create one. Also, as native execution is always the result of a message call, most natives are expected to push a result (or `void`) to the current frame's operand stack, to avoid inconsistencies.
 
 An implementation for the *Wollok Runtime Environment*'s native methods can be found in the `/wre` folder of the project sources.
 
