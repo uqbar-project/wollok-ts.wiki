@@ -19,8 +19,7 @@
   * [CONDITIONAL_JUMP](#CONDITIONAL_JUMPamount)
   * [CALL](#CALLmessage-arity-lookupstart)
   * [INIT](#INITarity-lookupstart-optional)
-  * [IF_THEN_ELSE](#IF_THEN_ELSEthenHandler-elseHandler)
-  * [TRY_CATCH_ALWAYS](#TRY_CATCH_ALWAYSbody-catchHandler-alwaysHandler)
+  * [INIT_NAMED](#INIT_NAMEDargumentNames)
   * [INTERRUPT](#INTERRUPTinterruption)
   * [RESUME_INTERRUPTION](#RESUME_INTERRUPTION)
 * [Natives](#Natives)
@@ -191,7 +190,7 @@ The **method lookup** process will start on the module named `lookupStart` if pr
 ---
 
 ### INIT(arity, lookupStart, optional)
-Pops `arity` amount of arguments in reverse order and an extra object reference from the current frame's operand stack and evaluates the corresponding **constructor** on it. This implies pushing a new Frame to the frame stack associated to a new context (child of the receiver's context) where arguments are saved as locals with the corresponding parameters names.
+Pops `arity` amount of arguments in reverse order and an extra object reference from the current frame's operand stack and evaluates the corresponding **constructor** on it. This implies pushing a new Frame to the frame stack associated to a new context (child of the receiver's context) where arguments are saved as locals with the corresponding parameters names. This new frame will return a reference to the instance once the evaluation ends.
 
 ![INIT](https://drive.google.com/uc?authuser=0&id=1e6nxt6AFLaP0DIgeuT74-IQxZ2CRkcZI&export=download)
 
@@ -201,32 +200,16 @@ Notice that calling this instruction to evaluate an instance's constructor will 
 
 ---
 
-### INIT(arity, lookupStart, optional)
-Pops `arity` amount of arguments in reverse order and an extra object reference from the current frame's operand stack and evaluates the corresponding **constructor** on it. This implies pushing a new Frame to the frame stack associated to a new context (child of the receiver's context) where arguments are saved as locals with the corresponding parameters names.
+### INIT_NAMED(argumentNames)
+Pops, from the current frame's operand stack, a reference to an instance and one argument for each received argument name and initialize all the instance's fields.
 
-The **constructor lookup** process will start on the module named `lookupStart` if provided, and default to the receiver's own module if not. After the method lookup process takes place the new Frame is set to execute the sequence of instructions compiled from its Body. If no constructor was found an EvaluationError is raised unless the `optional` parameter is set to `true`.
+Fields passed as parameters will be initialized with the popped references. Fields missing in the parameters will be initialized using their initialization values, which are all evaluated in a single new frame which context is child of the instance's context. This new frame will return the instance once evaluation of the values ends.
 
-If `initFields` is `true`, the initialization will also perform the initialization of all fields **local and inherited**. This takes place **before** any constructor code is evaluated and should only be done once in each object's lifetime.
+![INIT_NAMED](https://drive.google.com/uc?authuser=0&id=1DdtNRhQs5BAogSsIVbnrHY7APKb8ykVy&export=download)
 
-![INIT](https://drive.google.com/uc?authuser=0&id=1e6nxt6AFLaP0DIgeuT74-IQxZ2CRkcZI&export=download)
+This instructions should always be evaluated **before** `INIT`.
 
-
-### IF_THEN_ELSE(thenHandler, elseHandler)
-Pops a boolean reference from the Operand Stack and executes the `thenHandler` sequence of instructions if it's value is `true` and the `elseHandler` sequence if its `false`. If the popped reference is not boolean an EvaluationError is raised.
-
-Evaluating the handlers requires marking the current Top Frame for resuming `result` interruptions and pushing a new Frame to the Frame Stack.
-
-![IF_THEN_ELSE](https://drive.google.com/uc?authuser=0&id=1XuIFWaAo5LA1BtyOjH4BlBGa8ltveWVZ&export=download)
-
-### TRY_CATCH_ALWAYS(body, catchHandler, alwaysHandler)
-This instructions marks the current frame to resume `result` interruptions and pushes three new Frames to the FrameStack:
-- The first one is marked to resume **all** interruptions and is used to evaluate the `alwaysHandler` sequence of instructions.
-- The second one is marked to resume `exception` interruptions and is used to evaluate the `catchHandler` sequence of instructions.
-- The third one is used to evaluate the `body` sequence of instructions.
-
-The received handlers should make sure that the `catchHandler` is always evaluated on exceptions and the `alwaysHandler` is always evaluated, no matter what.
-
-![TRY_CATCH_ALWAYS](https://drive.google.com/uc?authuser=0&id=1RLC-C9S5s-LM1tsk6H5WNYScqy1S6ZO2&export=download)
+---
 
 ### INTERRUPT(interruption)
 Pops a reference from the Operand Stack and triggers the interruption process for the given `interruption`. 
