@@ -180,7 +180,7 @@ If the `amount` provided is negative the last `amount` instructions (including t
 ---
 
 ### CALL(message, arity, lookupStart?)
-Pops `arity` amount of arguments in reverse order and an extra object reference (to act as receiver) from the Operand Stack and sends the given `message` to it. This implies marking the current Top Frame for resuming `return` interruptions and pushing a new Frame to the Frame Stack where the receiver and arguments are saved as locals with the `self` and corresponding parameters names, respectively. Notice that this new Frame creation only occurs if the target method is *not* a native.
+Pops `arity` amount of arguments in reverse order and an extra object reference (to act as receiver) from the current frame's operand stack and sends the given `message` to it. This implies pushing a new Frame to the frame stack associated to a new context (child of the receiver's context) where arguments are saved as locals with the corresponding parameters names. Notice that this new Frame creation only occurs if the target method is *not* a native.
 
 The **method lookup** process will start on the module named `lookupStart` if provided, and default to the receiver's own module if not. After the method lookup process takes place the new Frame is set to execute the sequence of instructions compiled from its Body, or, if no method was found, a synthetic sequence of instructions to send the `messageNotUnderstood` message to `self`.
 
