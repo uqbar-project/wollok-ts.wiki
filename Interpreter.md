@@ -20,7 +20,7 @@
   * [CALL](#CALLmessage-arity-lookupstart)
   * [INIT](#INITarity-lookupstart-optional)
   * [INIT_NAMED](#INIT_NAMEDargumentNames)
-  * [INTERRUPT](#INTERRUPTinterruption)
+  * [INTERRUPT](#INTERRUPT)
   * [RESUME_INTERRUPTION](#RESUME_INTERRUPTION)
 * [Natives](#Natives)
 
@@ -211,13 +211,14 @@ This instructions should always be evaluated **before** `INIT`.
 
 ---
 
-### INTERRUPT(interruption)
-Pops a reference from the Operand Stack and triggers the interruption process for the given `interruption`. 
+### INTERRUPT
+Pops a reference from the Operand Stack and raises it as an interruption. When this occurs, if the current frame's context has an *Interruption Handler*, the raised value is pushed to the frame's operand stack and its next instruction pointer is set to the handler position, allowing the evaluation to resume from there. After the handler is set as the new next instruction pointer, the context is discarded and replaced with its parent.
 
-Starting with the current Top Frame, frames will be popped from the Frame Stack until one marked to resume the `interruption` is found. That Frame is then unmarked for the `interruption` and resumes executing.
-The popped reference is then pushed on the new Top Frame's Operand Stack.
+On the other hand, if the current frame's context **does not** have an *Interruption Handler* the frame replaces that context with its parent and checks again. If the frame reaches its own original context, it can no longer continue to discard contexts and the whole frame gets discarded instead, continuing the search for a handler on the next frame.
 
 ![INTERRUPT](https://drive.google.com/uc?authuser=0&id=1mvqLWwiWz1OvcJykNcKI-SNMrsHqNSzj&export=download)
+
+The search for an interruption handler will continue until one frame successfully handles the interruption or the root frame is popped, which causes the evaluation fail with an error.
 
 ### RESUME_INTERRUPTION
 This instruction can only be executed on a frame marked to resume **all interruptions but one**. A reference is popped from the Operand Stack and the interruption process is triggered for the single currently unmarked interruption.
