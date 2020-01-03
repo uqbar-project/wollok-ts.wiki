@@ -62,7 +62,7 @@ We implement a classic two-stack model in order to support the Object-Oriented *
 
 An evaluation with a Top Frame with no pending instructions to execute will **not** automatically drop the Frame and it's considered **stuck**.
 
-Within each Frame there is a second stack, named **Operand Stack**, that contains **RuntimeObject's ids** and is used as a state buffer to communicate **Pseudo-Bytecode Instructions**. It's common that an instruction will push operands to the Operand Stack for other future instruction to use (See [Natives](#Natives)).
+Within each Frame there is a second stack, named **Operand Stack**, that contains **RuntimeObject's ids** and is used as a state buffer to communicate **Pseudo-Bytecode Instructions**. It's common that an instruction will push operands to the Operand Stack for other future instruction to use.
 
 
 # Instructions
@@ -184,8 +184,7 @@ Pops `arity` amount of arguments in reverse order and an extra object reference 
 
 ![CALL](https://drive.google.com/uc?authuser=0&id=1H8b5M3l-pzOzj6-ayXCMJW89fbTG1Ktt&export=download)
 
-Notice that new Frames are only created for **non native** methods. Native functions will be executed on the current frame as is and shall manually create any new frame or context as needed. See An evaluation with a Top Frame with no pending instructions to execute will **not** automatically drop the Frame and it's considered **stuck**.
-
+Notice that new Frames are only created for **non native** methods. Native functions will be executed on the current frame as is and shall manually create any new frame or context as needed (See [Natives](#Natives)).
 
 The **method lookup** process will start on the module named `lookupStart` if provided, and default to the receiver's own module if not. After the method lookup process takes place the new Frame is set to execute the sequence of instructions compiled from its Body, or, if no method was found, a synthetic sequence of instructions to send the `messageNotUnderstood` message to `self`.
 
